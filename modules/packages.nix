@@ -28,6 +28,7 @@
     ".gnupg"
     ".kube"
     ".multica"
+    ".omp"
     ".ssh"
     ".thunderbird"
     ".zotero"
