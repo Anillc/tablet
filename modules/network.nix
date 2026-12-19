@@ -21,6 +21,17 @@
     "net.bridge.bridge-nf-call-ip6tables" = 0;
   };
 
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    nssmdns6 = true;
+    openFirewall = true;
+    publish = {
+      enable = true;
+      addresses = true;
+    };
+  };
+
   services.tailscale.enable = true;
 
   programs.wireshark = {
