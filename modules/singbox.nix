@@ -74,6 +74,9 @@ in {
         ip -6 rule add fwmark ${toString mark} lookup ${toString table} priority ${toString table}; } || true
     ip route del 10.11.0.0/16 dev lo metric 1024 2>/dev/null || true
     ip -6 route del fd11::/16 dev lo metric 1024 2>/dev/null || true
+    # kn-table: force TCP/UDP to the private kn mesh prefixes into tproxy even
+    # though the generic proxy path treats private/ULA destinations as direct;
+    # home sing-box then chooses direct or s_ssh.
     ip route replace 10.11.0.0/16 dev lo table ${toString kn-table} &&
       { ip rule del to 10.11.0.0/16 ipproto tcp lookup ${toString kn-table} priority ${toString kn-priority} 2>/dev/null || true
         ip rule add to 10.11.0.0/16 ipproto tcp lookup ${toString kn-table} priority ${toString kn-priority}
@@ -84,6 +87,11 @@ in {
         ip -6 rule add to fd11::/16 ipproto tcp lookup ${toString kn-table} priority ${toString kn-priority}
         ip -6 rule del to fd11::/16 ipproto udp lookup ${toString kn-table} priority ${toString kn-priority} 2>/dev/null || true
         ip -6 rule add to fd11::/16 ipproto udp lookup ${toString kn-table} priority ${toString kn-priority}; } || true
+    # On the access LAN, packets sourced from fd11:1::/64 are local and must
+    # bypass the kn proxy; away from it that source address is absent, so
+    # access LAN destinations still follow the fd11::/16 proxy rules.
+    { ip -6 rule del from fd11:1::/64 lookup main priority 900 2>/dev/null || true
+      ip -6 rule add from fd11:1::/64 lookup main priority 900; } || true
   '';
 
   systemd.services.sing-box.serviceConfig = {
